@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BUKAN TOKO CAT — Studio Penyelaras Warna Desain &amp; Outfit</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Archivo Black, Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        brand: ['"Archivo Black"', 'sans-serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+                    },
+                    colors: {
+                        studio: {
+                            bg: '#0D0E10',
+                            surface: '#16181C',
+                            surfaceAlt: '#1D2026',
+                            border: '#272A30',
+                            text: '#F3F4F6',
+                            muted: '#9CA3AF',
+                            accent: '#E86A33',
+                            accentHover: '#F27B47',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base dark matte studio styling */
+        body {
+            background-color: #0D0E10;
+            color: #F3F4F6;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .color-bar-smooth {
+            transition: background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease, transform 0.2s ease;
+        }
+
+        /* Custom Range Slider for Studio Color Picker */
+        input[type="range"].studio-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 12px;
+            border-radius: 9999px;
+            outline: none;
+        }
+        input[type="range"].studio-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #F3F4F6;
+            border: 3px solid #0D0E10;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+            cursor: pointer;
+        }
+        input[type="range"].studio-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #F3F4F6;
+            border: 3px solid #0D0E10;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+            cursor: pointer;
+        }
+
+        /* Minimalist scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0D0E10;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #272A30;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3B4049;
+        }
+    </style>
+</head>
+<body class="font-sans min-h-screen flex flex-col selection:bg-studio-accent selection:text-white">
+
+    <!-- 1. TOP STUDIO HEADER -->
+    <header class="sticky top-0 z-30 bg-studio-bg/95 backdrop-blur-md border-b border-studio-border px-4 py-3.5 lg:px-6">
+        <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+            
+            <!-- Brand Title with Archivo Black & Warm Orange Dot -->
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-studio-surface border border-studio-border flex items-center justify-center shrink-0">
+                    <span class="w-3.5 h-3.5 rounded-full bg-studio-accent shadow-md shadow-studio-accent/40"></span>
+                </div>
+                <div>
+                    <h1 class="font-brand uppercase tracking-tight text-lg sm:text-xl text-studio-text leading-none flex items-center">
+                        BUKAN TOKO CAT<span class="text-studio-accent">.</span>
+                    </h1>
+                    <p class="font-mono text-[10px] tracking-widest uppercase text-studio-muted mt-1">
+                        STUDIO PENYELARAS WARNA
+                    </p>
+                </div>
+            </div>
+
+            <!-- Mode Switcher: Mode Desain vs Mode Outfit -->
+            <div class="flex items-center order-3 lg:order-2 w-full lg:w-auto justify-center">
+                <div class="inline-flex p-1 rounded-xl bg-studio-surface border border-studio-border w-full sm:w-auto" role="group" aria-label="Pilih Mode">
+                    <button id="btn-mode-design" onclick="setMode('design')" class="flex-1 sm:flex-initial justify-center px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-studio-text text-studio-bg shadow-sm cursor-pointer">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                            <polyline points="2 17 12 22 22 17"></polyline>
+                            <polyline points="2 12 12 17 22 12"></polyline>
+                        </svg>
+                        <span>Mode Desain</span>
+                    </button>
+                    <button id="btn-mode-outfit" onclick="setMode('outfit')" class="flex-1 sm:flex-initial justify-center px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-studio-muted hover:text-studio-text cursor-pointer">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"></path>
+                        </svg>
+                        <span>Mode Outfit</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Actions: Koleksi Tersimpan & Simpan Palet -->
+            <div class="flex items-center gap-2 order-2 lg:order-3">
+                <button onclick="toggleSavedDrawer(true)" class="px-3 py-2 rounded-xl bg-studio-surface hover:bg-studio-surfaceAlt border border-studio-border text-studio-text text-xs sm:text-sm font-semibold transition-colors flex items-center gap-2 cursor-pointer">
+                    <svg class="w-4 h-4 text-studio-accent shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                    <span class="hidden sm:inline">Koleksi Tersimpan</span>
+                    <span class="sm:hidden">Koleksi</span>
+                    <span id="saved-count-badge" class="font-mono text-xs px-1.5 py-0.5 rounded-md bg-studio-bg border border-studio-border text-studio-accent font-bold">0</span>
+                </button>
+
+                <button onclick="openSaveModal()" class="px-3.5 py-2 rounded-xl bg-studio-surface hover:bg-studio-surfaceAlt border border-studio-border hover:border-studio-accent/60 text-studio-text text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5 cursor-pointer">
+                    <svg class="w-4 h-4 text-studio-accent shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                        <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                        <polyline points="7 3 7 8 15 8"></polyline>
+                    </svg>
+                    <span>Simpan Palet</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. CONTROL BAR: HARMONY SELECTOR & RACIK ULANG -->
+    <div class="bg-studio-surface border-b border-studio-border px-4 py-3 lg:px-6">
+        <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+            
+            <!-- Left: 5 Harmony Modes -->
+            <div class="flex items-center gap-2.5 w-full sm:w-auto">
+                <label for="harmony-select" class="text-xs font-mono uppercase tracking-wider text-studio-muted shrink-0">
+                    Mode Harmoni:
+                </label>
+                <div class="relative flex-1 sm:flex-initial">
+                    <select id="harmony-select" onchange="setHarmony(this.value)"
+                        class="w-full sm:w-56 appearance-none bg-studio-bg border border-studio-border hover:border-studio-accent/70 text-studio-text text-xs sm:text-sm font-semibold rounded-xl px-3.5 py-2 pr-9 focus:outline-none focus:border-studio-accent transition-colors cursor-pointer">
+                        <option value="matte">Matte / Earth Studio</option>
+                        <option value="analogous">Analogous</option>
+                        <option value="monochromatic">Monochromatic</option>
+                        <option value="complementary">Complementary</option>
+                        <option value="triadic">Triadic</option>
+                    </select>
+                    <svg class="w-4 h-4 text-studio-muted pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Right: Salin Semua HEX & Racik Ulang (Spasi) -->
+            <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                <button onclick="copyAllHex()" class="px-3.5 py-2 rounded-xl bg-studio-bg hover:bg-studio-surfaceAlt border border-studio-border text-studio-text text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 cursor-pointer">
+                    <svg class="w-3.5 h-3.5 text-studio-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    <span>Salin Semua</span>
+                </button>
+
+                <button onclick="generatePalette()" class="flex-1 sm:flex-initial justify-center px-4 py-2 rounded-xl bg-studio-accent hover:bg-studio-accentHover active:scale-[0.98] text-white font-bold text-xs sm:text-sm transition-all flex items-center gap-2 shadow-lg shadow-studio-accent/25 cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                        <path d="M3 3v5h5"/>
+                        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                        <path d="M16 16h5v5"/>
+                    </svg>
+                    <span>Racik Ulang (Spasi)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="flex-1 flex flex-col max-w-[1600px] w-full mx-auto px-4 py-4 lg:px-6 gap-5">
+        
+        <!-- 3. KANVAS 5 BAR WARNA INTERAKTIF -->
+        <section id="color-bars-container" aria-label="Kanvas 5 Bar Warna Interaktif"
+            class="flex-1 grid grid-cols-1 lg:grid-cols-5 gap-3 min-h-[430px] lg:min-h-[470px]">
+            <!-- Bars dynamically rendered by JavaScript -->
+        </section>
+
+        <!-- 5. PANEL PRATINJAU DINAMIS -->
+        <section class="bg-studio-surface border border-studio-border rounded-2xl overflow-hidden">
+            <div class="px-4 py-3 border-b border-studio-border flex flex-wrap items-center justify-between gap-2 bg-studio-bg/60">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-md bg-studio-bg border border-studio-border text-studio-accent font-bold">
+                        Live Preview
+                    </span>
+                    <h2 id="preview-section-title" class="text-sm font-bold text-studio-text">
+                        Simulasi Kartu Editorial &amp; Proporsi Layout
+                    </h2>
+                </div>
+                <div>
+                    <span id="harmony-score-badge" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-studio-bg text-studio-muted border border-studio-border">
+                        Kontras Utama: 14.5:1
+                    </span>
+                </div>
+            </div>
+
+            <div id="live-preview-body" class="p-4 sm:p-6">
+                <!-- Dynamic Design or Outfit Preview injected here -->
+            </div>
+        </section>
+    </main>
+
+    <!-- 6. FOOTER KREDIT -->
+    <footer class="max-w-[1600px] w-full mx-auto px-4 pb-5 pt-1 lg:px-6">
+        <p class="text-white/40 text-xs text-center font-mono select-none">
+            by Liant Graph
+        </p>
+    </footer>
+
+    <!-- CUSTOM STUDIO COLOR PICKER MODAL (Anti-Force Close on Mobile WebView) -->
+    <div id="color-picker-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-xs p-4">
+        <div class="bg-studio-surface border border-studio-border rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold text-studio-text">Studio Color Picker · Slot <span id="picker-slot-label" class="text-studio-accent font-mono">01</span></h3>
+                    <p class="text-xs text-studio-muted mt-0.5">Geser Hue, Saturation, Lightness atau ketik kode HEX.</p>
+                </div>
+                <button onclick="closeColorPickerModal()" class="text-studio-muted hover:text-studio-text p-1.5 rounded-lg cursor-pointer" aria-label="Tutup">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Live Color Swatch Preview inside Picker -->
+            <div id="picker-preview-box" class="h-20 w-full rounded-2xl border border-white/15 flex flex-col justify-between p-3.5 transition-colors shadow-inner">
+                <div class="flex items-center justify-between">
+                    <span id="picker-preview-name" class="text-xs font-bold">Hitam pekat / Charcoal</span>
+                    <span id="picker-preview-hsl" class="font-mono text-[11px] opacity-80">HSL(0°, 0%, 10%)</span>
+                </div>
+                <div id="picker-preview-hex" class="font-mono text-lg font-extrabold tracking-tight">#16181C</div>
+            </div>
+
+            <!-- HSL Sliders -->
+            <div class="space-y-3.5">
+                <div>
+                    <div class="flex justify-between text-xs font-mono text-studio-muted mb-1.5">
+                        <span>Hue (0° – 360°)</span>
+                        <span id="picker-val-h" class="text-studio-text font-semibold">0°</span>
+                    </div>
+                    <input type="range" id="picker-slider-h" min="0" max="360" value="0" oninput="updatePickerFromSliders()"
+                        class="studio-slider w-full cursor-pointer"
+                        style="background: linear-gradient(to right, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%);">
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-xs font-mono text-studio-muted mb-1.5">
+                        <span>Saturation (0% – 100%)</span>
+                        <span id="picker-val-s" class="text-studio-text font-semibold">50%</span>
+                    </div>
+                    <input type="range" id="picker-slider-s" min="0" max="100" value="50" oninput="updatePickerFromSliders()"
+                        class="studio-slider w-full cursor-pointer">
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-xs font-mono text-studio-muted mb-1.5">
+                        <span>Lightness (0% – 100%)</span>
+                        <span id="picker-val-l" class="text-studio-text font-semibold">50%</span>
+                    </div>
+                    <input type="range" id="picker-slider-l" min="0" max="100" value="50" oninput="updatePickerFromSliders()"
+                        class="studio-slider w-full cursor-pointer">
+                </div>
+            </div>
+
+            <!-- Direct HEX Input -->
+            <div>
+                <div class="flex items-center justify-between mb-1">
+                    <label for="picker-hex-input" class="text-[11px] font-mono uppercase text-studio-muted">Kode HEX</label>
+                    <span id="picker-hex-status" class="text-[11px] font-mono text-emerald-400">Valid HEX</span>
+                </div>
+                <input type="text" id="picker-hex-input" maxlength="7" placeholder="#E86A33" oninput="updatePickerFromHexInput(this.value)"
+                    class="w-full bg-studio-bg border border-studio-border rounded-xl px-3.5 py-2 font-mono text-sm uppercase text-studio-text focus:outline-none focus:border-studio-accent">
+            </div>
+
+            <div class="flex justify-end gap-2 pt-1">
+                <button onclick="closeColorPickerModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-studio-muted hover:text-studio-text cursor-pointer">
+                    Batal
+                </button>
+                <button onclick="applyPickedColor()" class="px-4 py-2 rounded-xl bg-studio-accent hover:bg-studio-accentHover text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer">
+                    Terapkan Warna
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SAVE PALETTE MODAL -->
+    <div id="save-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-xs p-4">
+        <div class="bg-studio-surface border border-studio-border rounded-2xl max-w-md w-full p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-bold text-studio-text">Simpan Racikan Palet</h3>
+                <button onclick="closeSaveModal()" class="text-studio-muted hover:text-studio-text p-1 rounded-lg cursor-pointer" aria-label="Tutup">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <p class="text-xs text-studio-muted mb-4">
+                Beri nama koleksi palet ini (kosongkan untuk nama acak ala studio).
+            </p>
+            
+            <!-- Mini color strip preview -->
+            <div id="modal-color-strip" class="h-11 w-full rounded-xl overflow-hidden flex mb-4 border border-studio-border"></div>
+
+            <label for="palette-name-input" class="block text-xs font-mono uppercase text-studio-muted mb-1.5">Nama Palet</label>
+            <div class="flex gap-2 mb-5">
+                <input type="text" id="palette-name-input" placeholder="Misal: Kopi Susu Senja"
+                    class="flex-1 bg-studio-bg border border-studio-border rounded-xl px-3.5 py-2.5 text-sm text-studio-text focus:outline-none focus:border-studio-accent">
+                <button type="button" onclick="suggestPaletteName()" title="Acak Nama"
+                    class="px-3 py-2 rounded-xl bg-studio-bg hover:bg-studio-surfaceAlt border border-studio-border text-xs font-mono text-studio-text transition-colors cursor-pointer">
+                    Acak
+                </button>
+            </div>
+
+            <div class="flex justify-end gap-2">
+                <button onclick="closeSaveModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-studio-muted hover:text-studio-text cursor-pointer">
+                    Batal
+                </button>
+                <button onclick="confirmSavePalette()" class="px-4 py-2 rounded-xl bg-studio-accent hover:bg-studio-accentHover text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer">
+                    Simpan Palet
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SAVED PALETTES DRAWER -->
+    <div id="saved-drawer-backdrop" onclick="toggleSavedDrawer(false)" class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-xs transition-opacity"></div>
+    <aside id="saved-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-studio-surface border-l border-studio-border transform translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
+        <div class="p-4 sm:p-5 border-b border-studio-border flex items-center justify-between bg-studio-bg/80">
+            <div>
+                <h3 class="text-base font-bold text-studio-text">Koleksi Tersimpan</h3>
+                <p class="text-xs text-studio-muted mt-0.5">Arsip racikan warna lokal di perangkat kamu.</p>
+            </div>
+            <button onclick="toggleSavedDrawer(false)" class="p-2 rounded-xl bg-studio-bg border border-studio-border text-studio-muted hover:text-studio-text cursor-pointer" aria-label="Tutup">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <div id="saved-palettes-list" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3">
+            <!-- Saved items injected via JS -->
+        </div>
+    </aside>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-200">
+        <div class="bg-studio-text text-studio-bg px-4 py-2.5 rounded-xl shadow-2xl font-mono text-xs font-bold flex items-center gap-2 border border-black/15">
+            <svg class="w-4 h-4 text-studio-accent shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span id="toast-message">Tersalin!</span>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * BUKAN TOKO CAT — Studio Penyelaras Warna Desain & Outfit
+         * Engine:
+         * 1. Color Math & Casual Indonesian Color Naming
+         * 2. Multi-Lock Harmony Generator (supports 1 to 4 locked slots seamlessly)
+         * 3. Interactive 5-Bar Canvas + Safe In-Page Studio Color Picker Modal
+         * 4. Dynamic Live Preview (Design Mode 50/25/12/8/5 Layout & Outfit Mode SARAN GUA)
+         * 5. LocalStorage Archive Drawer
+         */
+
+        // --- STATE ---
+        const STORAGE_KEY = 'bukan_toko_cat_archive_v3';
+        let currentMode = 'design'; // 'design' | 'outfit'
+        let currentHarmony = 'matte'; // 'matte' | 'analogous' | 'monochromatic' | 'complementary' | 'triadic'
+
+        // Default curated matte studio palette
+        let palette = [
+            { hex: '#16181C', locked: false },
+            { hex: '#3E4652', locked: false },
+            { hex: '#E86A33', locked: false },
+            { hex: '#CBBFA8', locked: false },
+            { hex: '#F3F4F6', locked: false }
+        ];
+
+        const OUTFIT_SLOTS = [
+            {
+                label: 'Outer',
+                sub: 'Jaket / Overshirt / Cardigan',
+                icon: `<path d="M16 3h3l2 5v11h-3v-9h-1v11H7V10H6v9H3V8l2-5h3l2 3h4l2-3z"/>`
+            },
+            {
+                label: 'Atasan',
+                sub: 'Kaos / Kemeja / Knitwear',
+                icon: `<path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>`
+            },
+            {
+                label: 'Bawahan',
+                sub: 'Celana Chino / Denim / Wide Pants',
+                icon: `<path d="M6 3h12l1 18h-4.5l-2.5-11-2.5 11H5L6 3z"/>`
+            },
+            {
+                label: 'Sepatu',
+                sub: 'Sneakers / Boots / Loafers',
+                icon: `<path d="M3 16v3h18v-2c0-2-2-3-5-3l-4-3-3 2-3-1-3 4z"/>`
+            },
+            {
+                label: 'Aksesoris',
+                sub: 'Topi / Tas Selempang / Jam',
+                icon: `<rect x="5" y="8" width="14" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>`
+            }
+        ];
+
+        const STUDIO_PALETTE_NAMES = [
+            "Kopi Susu Senja",
+            "Beton Brutalis",
+            "Denim & Tanah Liat",
+            "Lembur Studio Malam",
+            "Kertas Koran Lama",
+            "Karat & Aspal Basah",
+            "Matcha Kalem",
+            "Arsip Monokrom",
+            "Sore di Blok M",
+            "Kanvas Mentah",
+            "Jaket Kanvas Tua",
+            "Es Teh Manis Dingin"
+        ];
+
+        // --- COLOR UTILITIES ---
+
+        function clamp(val, min, max) {
+            return Math.min(Math.max(val, min), max);
+        }
+
+        function hexToRgb(hex) {
+            const clean = hex.replace('#', '');
+            const bigint = parseInt(clean, 16);
+            return {
+                r: (bigint >> 16) & 255,
+                g: (bigint >> 8) & 255,
+                b: bigint & 255
+            };
+        }
+
+        function rgbToHex(r, g, b) {
+            return '#' + [r, g, b].map(x => {
+                const hex = Math.round(clamp(x, 0, 255)).toString(16);
+                return hex.length === 1 ? '0' + hex : hex;
+            }).join('').toUpperCase();
+        }
+
+        function rgbToHsl(r, g, b) {
+            r /= 255; g /= 255; b /= 255;
+            const max = Math.max(r, g, b), min = Math.min(r, g, b);
+            let h, s, l = (max + min) / 2;
+
+            if (max === min) {
+                h = s = 0;
+            } else {
+                const d = max - min;
+                s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                switch (max) {
+                    case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+                    case g: h = (b - r) / d + 2; break;
+                    case b: h = (r - g) / d + 4; break;
+                }
+                h /= 6;
+            }
+            return {
+                h: Math.round(h * 360),
+                s: Math.round(s * 100),
+                l: Math.round(l * 100)
+            };
+        }
+
+        function hslToHex(h, s, l) {
+            h = ((h % 360) + 360) % 360;
+            s = clamp(s, 0, 100) / 100;
+            l = clamp(l, 0, 100) / 100;
+
+            const c = (1 - Math.abs(2 * l - 1)) * s;
+            const x = c * (1 - Math.abs((h / 60) % 2 - 1));
+            const m = l - c / 2;
+            let r = 0, g = 0, b = 0;
+
+            if (0 <= h && h < 60) { r = c; g = x; b = 0; }
+            else if (60 <= h && h < 120) { r = x; g = c; b = 0; }
+            else if (120 <= h && h < 180) { r = 0; g = c; b = x; }
+            else if (180 <= h && h < 240) { r = 0; g = x; b = c; }
+            else if (240 <= h && h < 300) { r = x; g = 0; b = c; }
+            else if (300 <= h && h < 360) { r = c; g = 0; b = x; }
+
+            return rgbToHex((r + m) * 255, (g + m) * 255, (b + m) * 255);
+        }
+
+        function getLuminance(r, g, b) {
+            const a = [r, g, b].map(v => {
+                v /= 255;
+                return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+            });
+            return a[0] * 0.2126 + a[1] * 0.7152 + a[2] * 0.0722;
+        }
+
+        function getContrastRatio(hex1, hex2) {
+            const rgb1 = hexToRgb(hex1);
+            const rgb2 = hexToRgb(hex2);
+            const lum1 = getLuminance(rgb1.r, rgb1.g, rgb1.b);
+            const lum2 = getLuminance(rgb2.r, rgb2.g, rgb2.b);
+            const brightest = Math.max(lum1, lum2);
+            const darkest = Math.min(lum1, lum2);
+            return (brightest + 0.05) / (darkest + 0.05);
+        }
+
+        function getCrispContrastColor(bgHex) {
+            const rgb = hexToRgb(bgHex);
+            const lum = getLuminance(rgb.r, rgb.g, rgb.b);
+            return lum > 0.34 ? '#0D0E10' : '#FFFFFF';
+        }
+
+        // Casual Indonesian color character descriptor
+        function getCasualColorName(hex) {
+            const rgb = hexToRgb(hex);
+            const { h, s, l } = rgbToHsl(rgb.r, rgb.g, rgb.b);
+
+            if (l <= 16) return "Hitam pekat / Charcoal";
+            if (l >= 88 && s <= 22) return "Putih gading / Bone";
+            if (s <= 14) {
+                if (l < 42) return "Abu-abu tua / Slate";
+                if (l < 70) return "Abu-abu medium";
+                return "Abu-abu muda / Ash";
+            }
+
+            let hueName = "";
+            if (h < 15 || h >= 345) hueName = l < 42 ? "Merah marun" : "Merah bata";
+            else if (h < 38) hueName = l < 52 ? "Cokelat terracotta" : "Oranye hangat";
+            else if (h < 62) hueName = l < 56 ? "Mustard / Tan" : "Krem / Khaki";
+            else if (h < 95) hueName = "Olive / Hijau army";
+            else if (h < 155) hueName = s < 45 ? "Hijau sage" : "Hijau hutan";
+            else if (h < 195) hueName = "Teal / Biru kehijauan";
+            else if (h < 245) hueName = l < 46 ? "Navy / Denim tua" : "Biru kalem";
+            else if (h < 290) hueName = "Ungu muted";
+            else hueName = "Dusty rose / Burgundy";
+
+            if (l < 28 && !hueName.toLowerCase().includes("tua") && !hueName.toLowerCase().includes("pekat") && !hueName.toLowerCase().includes("marun")) {
+                return `${hueName} gelap`;
+            }
+            if (l > 75 && !hueName.toLowerCase().includes("muda") && !hueName.toLowerCase().includes("krem")) {
+                return `${hueName} muda`;
+            }
+            return hueName;
+        }
+
+        // --- HARMONY GENERATOR ENGINE (SUPPORTS 1 TO 4 LOCKED SLOTS) ---
+
+        function setHarmony(harmonyKey) {
+            currentHarmony = harmonyKey;
+            const selectEl = document.getElementById('harmony-select');
+            if (selectEl && selectEl.value !== harmonyKey) {
+                selectEl.value = harmonyKey;
+            }
+            generatePalette();
+        }
+
+        function generatePalette() {
+            const lockedIndices = [];
+            palette.forEach((item, idx) => {
+                if (item.locked) lockedIndices.push(idx);
+            });
+
+            // Jika kelima warna terkunci, tampilkan peringatan
+            if (lockedIndices.length === palette.length) {
+                showToast('Semua warna terkunci! Buka minimal 1 kunci untuk meracik ulang.');
+                return;
+            }
+
+            // Pilih acuan secara dinamis dari warna yang dikunci (jika ada 1-4 kunci)
+            let anchorHsl;
+            if (lockedIndices.length > 0) {
+                // Hitung rata-rata vektor Hue & rata-rata S/L, lalu padukan dengan pilihan acak slot terkunci
+                const pickedLockedIdx = lockedIndices[Math.floor(Math.random() * lockedIndices.length)];
+                const pickedRgb = hexToRgb(palette[pickedLockedIdx].hex);
+                const pickedHsl = rgbToHsl(pickedRgb.r, pickedRgb.g, pickedRgb.b);
+
+                let sinSum = 0, cosSum = 0, sSum = 0, lSum = 0;
+                lockedIndices.forEach(idx => {
+                    const rgb = hexToRgb(palette[idx].hex);
+                    const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+                    const rad = (hsl.h * Math.PI) / 180;
+                    sinSum += Math.sin(rad);
+                    cosSum += Math.cos(rad);
+                    sSum += hsl.s;
+                    lSum += hsl.l;
+                });
+                const meanHue = ((Math.atan2(sinSum, cosSum) * 180) / Math.PI + 360) % 360;
+                const meanSat = sSum / lockedIndices.length;
+                const meanLight = lSum / lockedIndices.length;
+
+                // Blend antara rata-rata warna terkunci dan satu warna terkunci acak agar harmoni selalu segar
+                const blendRatio = Math.random() > 0.5 ? 0.7 : 0.3;
+                anchorHsl = {
+                    h: Math.round(pickedHsl.h * blendRatio + meanHue * (1 - blendRatio)),
+                    s: Math.round(pickedHsl.s * blendRatio + meanSat * (1 - blendRatio)),
+                    l: Math.round(pickedHsl.l * blendRatio + meanLight * (1 - blendRatio))
+                };
+            } else {
+                anchorHsl = {
+                    h: Math.floor(Math.random() * 360),
+                    s: currentHarmony === 'matte'
+                        ? Math.floor(Math.random() * 26) + 18
+                        : Math.floor(Math.random() * 44) + 32,
+                    l: Math.floor(Math.random() * 28) + 36
+                };
+            }
+
+            // Variasi dinamis tiap klik Spasi / Racik Ulang
+            const jitter = (range = 12) => Math.floor(Math.random() * (range * 2 + 1)) - range;
+            const dynamicHueShift = lockedIndices.length > 0 ? jitter(18) : 0;
+            const dynamicLightShift = lockedIndices.length > 0 ? jitter(8) : 0;
+
+            const baseH = (anchorHsl.h + dynamicHueShift + 360) % 360;
+            const baseS = clamp(anchorHsl.s + jitter(8), 14, 82);
+            const baseL = clamp(anchorHsl.l + dynamicLightShift, 18, 82);
+            let nextHexes = [];
+
+            switch (currentHarmony) {
+                case 'matte': {
+                    const hues = [
+                        baseH,
+                        (baseH + 22 + jitter(12)) % 360,
+                        (baseH + 45 + jitter(14)) % 360,
+                        (baseH + 180 + jitter(15)) % 360,
+                        (baseH + 28 + jitter(10)) % 360
+                    ];
+                    const specs = [
+                        { s: clamp(12 + jitter(5), 8, 22), l: clamp(14 + jitter(4), 10, 22) },
+                        { s: clamp(28 + jitter(8), 16, 42), l: clamp(35 + jitter(6), 26, 46) },
+                        { s: clamp(42 + jitter(10), 26, 58), l: clamp(53 + jitter(6), 44, 64) },
+                        { s: clamp(22 + jitter(7), 12, 34), l: clamp(74 + jitter(5), 66, 82) },
+                        { s: clamp(11 + jitter(4), 6, 18), l: clamp(91 + jitter(3), 87, 95) }
+                    ];
+                    nextHexes = specs.map((sp, i) => hslToHex(hues[i], sp.s, sp.l));
+                    break;
+                }
+                case 'analogous': {
+                    const step = 14 + Math.floor(Math.random() * 10);
+                    const offsets = [-step * 2, -step, 0, step, step * 2];
+                    const lightnesses = [17, 38, clamp(baseL, 42, 58), 72, 90];
+                    nextHexes = offsets.map((off, i) =>
+                        hslToHex(
+                            baseH + off + jitter(6),
+                            clamp(baseS + (i % 2 === 0 ? 6 : -8), 16, 82),
+                            clamp(lightnesses[i] + jitter(5), 11, 94)
+                        )
+                    );
+                    break;
+                }
+                case 'monochromatic': {
+                    const steps = [
+                        { s: clamp(baseS * 0.55, 8, 35), l: clamp(13 + jitter(4), 9, 21) },
+                        { s: clamp(baseS * 0.85, 14, 65), l: clamp(32 + jitter(5), 24, 42) },
+                        { s: clamp(baseS, 18, 76), l: clamp(baseL, 42, 60) },
+                        { s: clamp(baseS * 0.68, 12, 50), l: clamp(73 + jitter(5), 65, 82) },
+                        { s: clamp(baseS * 0.32, 6, 24), l: clamp(91 + jitter(3), 87, 95) }
+                    ];
+                    nextHexes = steps.map(st => hslToHex(baseH + jitter(3), st.s, st.l));
+                    break;
+                }
+                case 'complementary': {
+                    const compH = (baseH + 180 + jitter(12) + 360) % 360;
+                    nextHexes = [
+                        hslToHex(baseH, clamp(baseS * 0.3, 8, 22), clamp(14 + jitter(4), 10, 21)),
+                        hslToHex(baseH + jitter(8), clamp(baseS, 36, 78), clamp(44 + jitter(6), 36, 56)),
+                        hslToHex(compH, clamp(baseS * 0.88, 42, 82), clamp(54 + jitter(6), 46, 65)),
+                        hslToHex(compH + jitter(10), clamp(baseS * 0.42, 14, 38), clamp(31 + jitter(5), 24, 41)),
+                        hslToHex(baseH, clamp(baseS * 0.18, 5, 16), clamp(91 + jitter(3), 87, 95))
+                    ];
+                    break;
+                }
+                case 'triadic': {
+                    const h2 = (baseH + 120 + jitter(12) + 360) % 360;
+                    const h3 = (baseH + 240 + jitter(12) + 360) % 360;
+                    nextHexes = [
+                        hslToHex(baseH, 14, clamp(14 + jitter(4), 10, 21)),
+                        hslToHex(baseH + jitter(8), clamp(baseS, 35, 76), clamp(47 + jitter(6), 38, 58)),
+                        hslToHex(h2, clamp(baseS * 0.74, 25, 68), clamp(55 + jitter(6), 46, 66)),
+                        hslToHex(h3, clamp(baseS * 0.6, 20, 60), clamp(67 + jitter(6), 58, 76)),
+                        hslToHex(baseH, 10, clamp(91 + jitter(3), 87, 95))
+                    ];
+                    break;
+                }
+            }
+
+            // Terapkan warna baru ke seluruh slot yang tidak dikunci & pastikan tidak identik dengan warna sebelumnya
+            palette = palette.map((slot, idx) => {
+                if (slot.locked) return slot;
+                let candidate = nextHexes[idx];
+                if (candidate === slot.hex) {
+                    const rgb = hexToRgb(candidate);
+                    const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+                    candidate = hslToHex(hsl.h + 20, hsl.s, clamp(hsl.l + (hsl.l > 50 ? -12 : 12), 12, 92));
+                }
+                return { hex: candidate, locked: false };
+            });
+
+            renderAll();
+        }
+
+        // --- INTERACTION & CLIPBOARD ---
+
+        function setMode(mode) {
+            currentMode = mode;
+            const btnDesign = document.getElementById('btn-mode-design');
+            const btnOutfit = document.getElementById('btn-mode-outfit');
+
+            if (mode === 'design') {
+                btnDesign.className = "flex-1 sm:flex-initial justify-center px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-studio-text text-studio-bg shadow-sm cursor-pointer";
+                btnOutfit.className = "flex-1 sm:flex-initial justify-center px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-studio-muted hover:text-studio-text cursor-pointer";
+            } else {
+                btnOutfit.className = "flex-1 sm:flex-initial justify-center px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-studio-text text-studio-bg shadow-sm cursor-pointer";
+                btnDesign.className = "flex-1 sm:flex-initial justify-center px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-studio-muted hover:text-studio-text cursor-pointer";
+            }
+
+            renderAll();
+        }
+
+        function toggleLock(index) {
+            palette[index].locked = !palette[index].locked;
+            renderColorBars();
+        }
+
+        function shiftSlot(index, direction) {
+            const target = index + direction;
+            if (target < 0 || target >= palette.length) return;
+            const temp = palette[index];
+            palette[index] = palette[target];
+            palette[target] = temp;
+            renderAll();
+        }
+
+        function copyToClipboard(text, label = 'Tersalin') {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(`${label}: ${text}`);
+            } catch (err) {
+                showToast('Gagal menyalin teks');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function copyAllHex() {
+            const hexString = palette.map(p => p.hex).join(', ');
+            copyToClipboard(hexString, 'Semua HEX tersalin');
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            msgEl.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-3');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-3');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2400);
+        }
+
+        // --- STUDIO COLOR PICKER MODAL (CUSTOM IN-PAGE) ---
+        let activePickerSlotIndex = 0;
+        let pendingPickerHex = '#16181C';
+
+        function openColorPickerModal(index) {
+            activePickerSlotIndex = index;
+            pendingPickerHex = palette[index].hex;
+
+            const rgb = hexToRgb(pendingPickerHex);
+            const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+
+            document.getElementById('picker-slot-label').textContent = `0${index + 1}`;
+            document.getElementById('picker-slider-h').value = hsl.h;
+            document.getElementById('picker-slider-s').value = hsl.s;
+            document.getElementById('picker-slider-l').value = hsl.l;
+            document.getElementById('picker-hex-input').value = pendingPickerHex;
+            document.getElementById('picker-hex-status').textContent = 'Valid HEX';
+            document.getElementById('picker-hex-status').className = 'text-[11px] font-mono text-emerald-400';
+
+            syncPickerPreviewUI(pendingPickerHex, hsl);
+
+            const modal = document.getElementById('color-picker-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeColorPickerModal() {
+            const modal = document.getElementById('color-picker-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function syncPickerPreviewUI(hex, hsl) {
+            const previewBox = document.getElementById('picker-preview-box');
+            const previewHex = document.getElementById('picker-preview-hex');
+            const previewName = document.getElementById('picker-preview-name');
+            const previewHsl = document.getElementById('picker-preview-hsl');
+            const sliderS = document.getElementById('picker-slider-s');
+            const sliderL = document.getElementById('picker-slider-l');
+
+            const ink = getCrispContrastColor(hex);
+
+            previewBox.style.backgroundColor = hex;
+            previewBox.style.color = ink;
+            previewHex.textContent = hex;
+            previewName.textContent = getCasualColorName(hex);
+            previewHsl.textContent = `HSL(${hsl.h}°, ${hsl.s}%, ${hsl.l}%)`;
+
+            const satStart = hslToHex(hsl.h, 0, hsl.l);
+            const satEnd = hslToHex(hsl.h, 100, hsl.l);
+            sliderS.style.background = `linear-gradient(to right, ${satStart}, ${satEnd})`;
+
+            const lightMid = hslToHex(hsl.h, hsl.s, 50);
+            sliderL.style.background = `linear-gradient(to right, #000000, ${lightMid}, #FFFFFF)`;
+
+            document.getElementById('picker-val-h').textContent = `${hsl.h}°`;
+            document.getElementById('picker-val-s').textContent = `${hsl.s}%`;
+            document.getElementById('picker-val-l').textContent = `${hsl.l}%`;
+        }
+
+        function updatePickerFromSliders() {
+            const h = parseInt(document.getElementById('picker-slider-h').value, 10) || 0;
+            const s = parseInt(document.getElementById('picker-slider-s').value, 10) || 0;
+            const l = parseInt(document.getElementById('picker-slider-l').value, 10) || 0;
+
+            pendingPickerHex = hslToHex(h, s, l);
+            document.getElementById('picker-hex-input').value = pendingPickerHex;
+            document.getElementById('picker-hex-status').textContent = 'Valid HEX';
+            document.getElementById('picker-hex-status').className = 'text-[11px] font-mono text-emerald-400';
+
+            syncPickerPreviewUI(pendingPickerHex, { h, s, l });
+        }
+
+        function updatePickerFromHexInput(rawVal) {
+            let val = rawVal.trim();
+            if (!val.startsWith('#')) val = '#' + val;
+            const statusEl = document.getElementById('picker-hex-status');
+
+            if (/^#[0-9A-F]{6}$/i.test(val)) {
+                pendingPickerHex = val.toUpperCase();
+                const rgb = hexToRgb(pendingPickerHex);
+                const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+
+                document.getElementById('picker-slider-h').value = hsl.h;
+                document.getElementById('picker-slider-s').value = hsl.s;
+                document.getElementById('picker-slider-l').value = hsl.l;
+
+                statusEl.textContent = 'Valid HEX';
+                statusEl.className = 'text-[11px] font-mono text-emerald-400';
+                syncPickerPreviewUI(pendingPickerHex, hsl);
+            } else {
+                statusEl.textContent = 'Format: #RRGGBB';
+                statusEl.className = 'text-[11px] font-mono text-studio-accent';
+            }
+        }
+
+        function applyPickedColor() {
+            palette[activePickerSlotIndex].hex = pendingPickerHex;
+            palette[activePickerSlotIndex].locked = true;
+            renderAll();
+            closeColorPickerModal();
+            showToast(`Slot 0${activePickerSlotIndex + 1} diatur ke ${pendingPickerHex}`);
+        }
+
+        // --- RENDERING: 5 INTERACTIVE COLOR BARS ---
+
+        function renderAll() {
+            renderColorBars();
+            renderLivePreview();
+        }
+
+        function renderColorBars() {
+            const container = document.getElementById('color-bars-container');
+            container.innerHTML = '';
+
+            palette.forEach((slot, idx) => {
+                const inkColor = getCrispContrastColor(slot.hex);
+                const isDarkInk = inkColor === '#0D0E10';
+                const pillBg = isDarkInk ? 'rgba(13, 14, 16, 0.08)' : 'rgba(255, 255, 255, 0.14)';
+                const pillBorder = isDarkInk ? 'rgba(13, 14, 16, 0.18)' : 'rgba(255, 255, 255, 0.24)';
+
+                const casualColorName = getCasualColorName(slot.hex);
+                const wcagDark = getContrastRatio(slot.hex, '#0D0E10').toFixed(1);
+                const wcagWhite = getContrastRatio(slot.hex, '#FFFFFF').toFixed(1);
+                const outfitSlot = OUTFIT_SLOTS[idx];
+
+                const bar = document.createElement('div');
+                bar.className = 'color-bar-smooth relative rounded-2xl p-4 sm:p-5 flex flex-row lg:flex-col justify-between items-center lg:items-stretch border border-white/10 shadow-lg';
+                bar.style.backgroundColor = slot.hex;
+                bar.style.color = inkColor;
+
+                // Top / Right Action Controls: Shift Left/Right, Ubah Warna, Lock/Unlock
+                const controlsHtml = `
+                    <div class="flex items-center justify-between gap-1.5 flex-wrap">
+                        <div class="flex items-center gap-1">
+                            <!-- Geser Kiri -->
+                            <button onclick="shiftSlot(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Geser Kiri"
+                                class="p-2 rounded-xl transition-transform hover:scale-105 disabled:opacity-25 cursor-pointer"
+                                style="background:${pillBg}; border: 1px solid ${pillBorder};">
+                                <svg class="w-3.5 h-3.5 rotate-90 lg:rotate-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <polyline points="15 18 9 12 15 6"></polyline>
+                                </svg>
+                            </button>
+
+                            <!-- Geser Kanan -->
+                            <button onclick="shiftSlot(${idx}, 1)" ${idx === palette.length - 1 ? 'disabled' : ''} title="Geser Kanan"
+                                class="p-2 rounded-xl transition-transform hover:scale-105 disabled:opacity-25 cursor-pointer"
+                                style="background:${pillBg}; border: 1px solid ${pillBorder};">
+                                <svg class="w-3.5 h-3.5 rotate-90 lg:rotate-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <polyline points="9 18 15 12 9 6"></polyline>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-1">
+                            <!-- Ubah Warna (Open Studio Color Picker Modal) -->
+                            <button type="button" onclick="openColorPickerModal(${idx})" title="Ubah Warna"
+                                class="p-2 rounded-xl transition-transform hover:scale-105 cursor-pointer"
+                                style="background:${pillBg}; border: 1px solid ${pillBorder};">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+                                </svg>
+                            </button>
+
+                            <!-- Lock / Unlock -->
+                            <button onclick="toggleLock(${idx})" title="${slot.locked ? 'Buka Kunci' : 'Kunci Warna'}"
+                                class="p-2 rounded-xl transition-all hover:scale-105 cursor-pointer ${slot.locked ? 'ring-2 ring-current font-bold' : ''}"
+                                style="background:${slot.locked ? (isDarkInk ? 'rgba(13,14,16,0.2)' : 'rgba(255,255,255,0.26)') : pillBg}; border: 1px solid ${pillBorder};">
+                                ${slot.locked ? `
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                    </svg>
+                                ` : `
+                                    <svg class="w-3.5 h-3.5 opacity-80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                        <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+                                    </svg>
+                                `}
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                // Context Indicator Badge (Contrast Ratio in Design Mode OR Outfit Slot in Outfit Mode)
+                const contextBadgeHtml = currentMode === 'design'
+                    ? `
+                        <div class="hidden lg:flex flex-wrap items-center gap-1.5 pt-1">
+                            <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-md"
+                                style="background:${pillBg}; border: 1px solid ${pillBorder};" title="Rasio kontras terhadap Gelap (#0D0E10)">
+                                Gelap ${wcagDark}:1
+                            </span>
+                            <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-md"
+                                style="background:${pillBg}; border: 1px solid ${pillBorder};" title="Rasio kontras terhadap Putih (#FFFFFF)">
+                                Putih ${wcagWhite}:1
+                            </span>
+                        </div>
+                    `
+                    : `
+                        <div class="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg mt-1"
+                            style="background:${pillBg}; border: 1px solid ${pillBorder};">
+                            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                ${outfitSlot.icon}
+                            </svg>
+                            <span>${outfitSlot.label}</span>
+                        </div>
+                    `;
+
+                const infoHtml = `
+                    <div class="space-y-2 text-left">
+                        <div class="inline-block font-mono text-[11px] font-bold px-2 py-0.5 rounded-md"
+                            style="background:${pillBg}; border: 1px solid ${pillBorder};">
+                            0${idx + 1} ${slot.locked ? '· LOCKED' : ''}
+                        </div>
+
+                        <div>
+                            <button onclick="copyToClipboard('${slot.hex}', 'HEX tersalin')" title="Klik untuk salin HEX"
+                                class="font-mono text-xl sm:text-2xl font-extrabold tracking-tight hover:opacity-75 transition-opacity cursor-pointer flex items-center gap-1.5">
+                                <span>${slot.hex}</span>
+                            </button>
+                        </div>
+
+                        <div class="text-xs sm:text-sm font-bold opacity-90 leading-snug">
+                            ${casualColorName}
+                        </div>
+
+                        ${contextBadgeHtml}
+                    </div>
+                `;
+
+                bar.innerHTML = `
+                    <div class="order-2 lg:order-1">
+                        ${controlsHtml}
+                    </div>
+                    <div class="order-1 lg:order-2">
+                        ${infoHtml}
+                    </div>
+                `;
+
+                container.appendChild(bar);
+            });
+        }
+
+        // --- RENDERING: DYNAMIC LIVE PREVIEW PANEL ---
+
+        function generateDynamicOutfitAdvice() {
+            const hslList = palette.map(p => {
+                const rgb = hexToRgb(p.hex);
+                return rgbToHsl(rgb.r, rgb.g, rgb.b);
+            });
+            const casualNames = palette.map(p => getCasualColorName(p.hex).toLowerCase());
+            const avgSat = hslList.reduce((acc, item) => acc + item.s, 0) / hslList.length;
+            const contrastOuterTop = getContrastRatio(palette[0].hex, palette[1].hex);
+
+            if (currentHarmony === 'monochromatic' || avgSat < 22) {
+                return `Racikan monokrom & netral yang aman banget buat dipakai harian. Mainkan perbedaan tekstur bahan—misalnya outer ${casualNames[0]} dipadu atasan ${casualNames[1]} dan bawahan ${casualNames[2]}—supaya siluet tetap berdimensi dan nggak terlihat flat. Tutup tampilan pakai sepatu ${casualNames[3]} serta aksesoris ${casualNames[4]}.`;
+            }
+            if (contrastOuterTop >= 4.2) {
+                return `Kontras antara outer (${casualNames[0]}) dan atasan (${casualNames[1]}) terasa tegas—pas buat gaya kasual rapi atau streetwear. Biar nggak ramai, jaga bawahan (${casualNames[2]}) tetap seimbang lalu kunci keseluruhan look dengan sepatu ${casualNames[3]} dan aksesoris ${casualNames[4]}.`;
+            }
+            return `Gradasi warna bumi & matte yang kalem dan dewasa. Paduan outer ${casualNames[0]} dengan bawahan ${casualNames[2]} ngasih kesan effortless, sementara atasan ${casualNames[1]}, sepatu ${casualNames[3]}, dan aksesoris ${casualNames[4]} menjaga harmoni visual dari atas sampai bawah.`;
+        }
+
+        function renderLivePreview() {
+            const titleEl = document.getElementById('preview-section-title');
+            const bodyEl = document.getElementById('live-preview-body');
+            const scoreBadge = document.getElementById('harmony-score-badge');
+
+            const [c0, c1, c2, c3, c4] = palette.map(p => p.hex);
+            const mainContrast = getContrastRatio(c0, c4);
+
+            scoreBadge.textContent = `Kontras Utama: ${mainContrast.toFixed(1)}:1 · ${currentHarmony.toUpperCase()}`;
+
+            if (currentMode === 'design') {
+                titleEl.textContent = 'Simulasi Kartu Editorial & Proporsi Layout';
+                const cardTextColor = getContrastRatio(c0, c4) >= 3.5
+                    ? c4
+                    : (getContrastRatio(c0, c1) >= 3.5 ? c1 : getCrispContrastColor(c0));
+                const panelTextColor = getContrastRatio(c1, c4) >= 3.5 ? c4 : getCrispContrastColor(c1);
+                const badgeTextColor = getCrispContrastColor(c2);
+                const ctaTextColor = getCrispContrastColor(c3);
+                const highlightTextColor = getCrispContrastColor(c4);
+
+                bodyEl.innerHTML = `
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                        <!-- Left Column: Editorial Card Simulation using ALL 5 Colors -->
+                        <div class="lg:col-span-7 rounded-2xl p-6 sm:p-7 flex flex-col justify-between min-h-[260px] border-2 transition-colors"
+                            style="background-color: ${c0}; color: ${cardTextColor}; border-color: ${c1};">
+                            
+                            <!-- Top Row: 12% Pendukung (c2) Badge + 5-Color Swatch Dots + 5% Aksen 2 (c4) Tag -->
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="font-mono text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md"
+                                    style="background-color: ${c2}; color: ${badgeTextColor};">
+                                    BUKAN TOKO CAT · STUDIO SPEC
+                                </span>
+                                <div class="flex items-center gap-2">
+                                    <div class="flex items-center gap-1" title="5 Warna Aktif">
+                                        <span class="w-3 h-3 rounded-full border border-white/25" style="background-color: ${c0};"></span>
+                                        <span class="w-3 h-3 rounded-full border border-white/25" style="background-color: ${c1};"></span>
+                                        <span class="w-3 h-3 rounded-full border border-white/25" style="background-color: ${c2};"></span>
+                                        <span class="w-3 h-3 rounded-full border border-white/25" style="background-color: ${c3};"></span>
+                                        <span class="w-3 h-3 rounded-full border border-white/25" style="background-color: ${c4};"></span>
+                                    </div>
+                                    <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-md"
+                                        style="background-color: ${c4}; color: ${highlightTextColor};">
+                                        5 WARNA AKTIF
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Middle Content: Inner Surface Panel using 25% Sekunder (c1) & 12% Pendukung (c2) Accent -->
+                            <div class="my-4 p-4 sm:p-5 rounded-xl border-l-4 transition-colors"
+                                style="background-color: ${c1}; color: ${panelTextColor}; border-left-color: ${c2};">
+                                <h3 class="font-brand uppercase tracking-tight text-xl sm:text-2xl leading-tight">
+                                    Lu percaya ama gua yang atur biar desain lu jadi gacor
+                                </h3>
+                                <p class="text-xs sm:text-sm opacity-85 mt-2 leading-relaxed">
+                                    Komposisi kanvas utama (${c0}), panel sekunder (${c1}), elemen pendukung (${c2}), tombol fokus (${c3}), dan detail highlight (${c4}) saling mengunci hierarki visual.
+                                </p>
+                            </div>
+
+                            <!-- Bottom Row: 8% Aksen 1 (c3) Primary CTA + 5% Aksen 2 (c4) Outline Pill -->
+                            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                                <div class="flex flex-wrap items-center gap-2.5">
+                                    <button type="button" onclick="copyAllHex()"
+                                        class="px-4 py-2 rounded-xl text-xs font-bold tracking-wide transition-transform active:scale-95 cursor-pointer shadow-sm"
+                                        style="background-color: ${c3}; color: ${ctaTextColor};">
+                                        Salin Racikan Ini
+                                    </button>
+                                    <span class="px-3 py-1.5 rounded-xl text-xs font-mono font-semibold border-2"
+                                        style="border-color: ${c4}; color: ${cardTextColor};">
+                                        Kontras ${getContrastRatio(c0, cardTextColor).toFixed(1)}:1
+                                    </span>
+                                </div>
+                                <span class="font-mono text-[10px] opacity-75 hidden sm:inline">
+                                    ${c0} · ${c1} · ${c2} · ${c3} · ${c4}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: 5-Color Layout Proportion Bar (50%, 25%, 12%, 8%, 5%) -->
+                        <div class="lg:col-span-5 rounded-2xl p-5 bg-studio-bg border border-studio-border flex flex-col justify-between gap-4">
+                            <div>
+                                <div class="flex items-center justify-between mb-2.5">
+                                    <span class="text-xs font-mono font-bold uppercase tracking-wider text-studio-text">Proporsi Layout</span>
+                                    <span class="text-[11px] font-mono text-studio-muted">50% · 25% · 12% · 8% · 5%</span>
+                                </div>
+
+                                <!-- Horizontal Bar for all 5 Colors -->
+                                <div class="h-14 w-full rounded-xl overflow-hidden flex border border-studio-border">
+                                    <div style="width: 50%; background-color: ${c0};" title="50% Dominan (${c0})"></div>
+                                    <div style="width: 25%; background-color: ${c1};" title="25% Sekunder (${c1})"></div>
+                                    <div style="width: 12%; background-color: ${c2};" title="12% Pendukung (${c2})"></div>
+                                    <div style="width: 8%; background-color: ${c3};" title="8% Aksen 1 (${c3})"></div>
+                                    <div style="width: 5%; background-color: ${c4};" title="5% Aksen 2 (${c4})"></div>
+                                </div>
+                            </div>
+
+                            <!-- Role Breakdown for all 5 Colors -->
+                            <div class="space-y-1.5 text-xs">
+                                <div class="flex items-center justify-between py-1 border-b border-studio-border/60">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-3 h-3 rounded-sm border border-white/20 shrink-0" style="background-color: ${c0};"></span>
+                                        <span class="font-bold text-studio-text">50% Dominan</span>
+                                    </div>
+                                    <span class="text-studio-muted text-[11px] font-mono">${c0} · Kanvas utama</span>
+                                </div>
+                                <div class="flex items-center justify-between py-1 border-b border-studio-border/60">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-3 h-3 rounded-sm border border-white/20 shrink-0" style="background-color: ${c1};"></span>
+                                        <span class="font-bold text-studio-text">25% Sekunder</span>
+                                    </div>
+                                    <span class="text-studio-muted text-[11px] font-mono">${c1} · Kartu &amp; panel</span>
+                                </div>
+                                <div class="flex items-center justify-between py-1 border-b border-studio-border/60">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-3 h-3 rounded-sm border border-white/20 shrink-0" style="background-color: ${c2};"></span>
+                                        <span class="font-bold text-studio-text">12% Pendukung</span>
+                                    </div>
+                                    <span class="text-studio-muted text-[11px] font-mono">${c2} · Elemen pendukung</span>
+                                </div>
+                                <div class="flex items-center justify-between py-1 border-b border-studio-border/60">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-3 h-3 rounded-sm border border-white/20 shrink-0" style="background-color: ${c3};"></span>
+                                        <span class="font-bold text-studio-accent">8% Aksen 1</span>
+                                    </div>
+                                    <span class="text-studio-muted text-[11px] font-mono">${c3} · Fokus &amp; CTA</span>
+                                </div>
+                                <div class="flex items-center justify-between pt-0.5">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-3 h-3 rounded-sm border border-white/20 shrink-0" style="background-color: ${c4};"></span>
+                                        <span class="font-bold text-studio-accent">5% Aksen 2</span>
+                                    </div>
+                                    <span class="text-studio-muted text-[11px] font-mono">${c4} · Detail &amp; highlight</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                titleEl.textContent = 'Simulasi Padu-Padan Harian & Analisis Outfit';
+                const adviceText = generateDynamicOutfitAdvice();
+
+                bodyEl.innerHTML = `
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                        <!-- Left Column: 5 Clothing Item Cards -->
+                        <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-5 gap-3">
+                            ${palette.map((slot, i) => {
+                                const item = OUTFIT_SLOTS[i];
+                                const ink = getCrispContrastColor(slot.hex);
+                                const casualName = getCasualColorName(slot.hex);
+                                return `
+                                    <div class="rounded-2xl p-4 border border-white/10 flex flex-col justify-between min-h-[165px] transition-colors"
+                                        style="background-color: ${slot.hex}; color: ${ink};">
+                                        <div class="flex items-center justify-between">
+                                            <div class="w-9 h-9 rounded-xl flex items-center justify-center"
+                                                style="background: ${ink === '#0D0E10' ? 'rgba(13,14,16,0.1)' : 'rgba(255,255,255,0.16)'};">
+                                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    ${item.icon}
+                                                </svg>
+                                            </div>
+                                            <span class="font-mono text-[11px] font-bold opacity-75">0${i + 1}</span>
+                                        </div>
+                                        <div class="mt-4">
+                                            <div class="text-xs font-extrabold tracking-tight">${item.label}</div>
+                                            <div class="text-[11px] font-semibold opacity-90 mt-1 leading-snug">${casualName}</div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <!-- Right Column: SARAN GUA Box (Uses Casual Color Names, No HEX codes) -->
+                        <div class="lg:col-span-5 rounded-2xl p-5 bg-studio-bg border border-studio-border flex flex-col justify-between gap-3">
+                            <div>
+                                <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-studio-surface border border-studio-border mb-3">
+                                    <span class="w-2 h-2 rounded-full bg-studio-accent"></span>
+                                    <span class="text-xs font-mono font-bold tracking-wider uppercase text-studio-accent">SARAN GUA</span>
+                                </div>
+                                <p class="text-xs sm:text-sm text-studio-text leading-relaxed">
+                                    ${adviceText}
+                                </p>
+                            </div>
+                            <div class="pt-2.5 border-t border-studio-border flex items-center justify-between text-[11px] font-mono text-studio-muted">
+                                <span>5 Item Harian</span>
+                                <span>Selaras &amp; Anti Tabrakan</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // --- SAVED PALETTES MANAGER (LOCALSTORAGE) ---
+
+        function getSavedPalettes() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function setSavedPalettes(list) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+            } catch (e) {
+                showToast('Penyimpanan penuh / diblokir browser');
+            }
+            updateSavedBadge();
+        }
+
+        function updateSavedBadge() {
+            const count = getSavedPalettes().length;
+            document.getElementById('saved-count-badge').textContent = count;
+        }
+
+        function suggestPaletteName() {
+            const randomName = STUDIO_PALETTE_NAMES[Math.floor(Math.random() * STUDIO_PALETTE_NAMES.length)];
+            document.getElementById('palette-name-input').value = randomName;
+        }
+
+        function openSaveModal() {
+            const modal = document.getElementById('save-modal');
+            const strip = document.getElementById('modal-color-strip');
+            const input = document.getElementById('palette-name-input');
+
+            strip.innerHTML = palette.map(p =>
+                `<div class="flex-1 h-full" style="background-color: ${p.hex};" title="${p.hex}"></div>`
+            ).join('');
+
+            input.value = '';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function closeSaveModal() {
+            const modal = document.getElementById('save-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmSavePalette() {
+            const input = document.getElementById('palette-name-input');
+            let name = input.value.trim();
+            if (!name) {
+                name = STUDIO_PALETTE_NAMES[Math.floor(Math.random() * STUDIO_PALETTE_NAMES.length)];
+            }
+
+            const saved = getSavedPalettes();
+            saved.unshift({
+                id: Date.now().toString(),
+                name,
+                colors: palette.map(p => p.hex),
+                harmony: currentHarmony,
+                createdAt: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
+            });
+
+            setSavedPalettes(saved);
+            closeSaveModal();
+            showToast(`Tersimpan: "${name}"`);
+        }
+
+        function toggleSavedDrawer(open) {
+            const drawer = document.getElementById('saved-drawer');
+            const backdrop = document.getElementById('saved-drawer-backdrop');
+
+            if (open) {
+                renderSavedDrawerList();
+                backdrop.classList.remove('hidden');
+                drawer.classList.remove('translate-x-full');
+            } else {
+                drawer.classList.add('translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        function renderSavedDrawerList() {
+            const listEl = document.getElementById('saved-palettes-list');
+            const saved = getSavedPalettes();
+
+            if (saved.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-12 px-4 border border-dashed border-studio-border rounded-2xl">
+                        <p class="text-sm font-semibold text-studio-text">Belum ada koleksi tersimpan</p>
+                        <p class="text-xs text-studio-muted mt-1">Klik tombol "Simpan Palet" di header buat nyimpen racikan favoritmu.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = saved.map(item => `
+                <div class="p-3.5 rounded-2xl bg-studio-bg border border-studio-border space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h4 class="text-sm font-bold text-studio-text">${item.name}</h4>
+                            <span class="text-[11px] font-mono text-studio-muted uppercase">${item.harmony} · ${item.createdAt || ''}</span>
+                        </div>
+                        <button onclick="deleteSavedPalette('${item.id}')" title="Hapus Palet"
+                            class="p-1.5 rounded-lg text-studio-muted hover:text-red-400 hover:bg-studio-surface transition-colors cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Mini Swatch Strip -->
+                    <div class="h-10 w-full rounded-xl overflow-hidden flex border border-white/10">
+                        ${item.colors.map(hex => `
+                            <div class="flex-1 h-full flex items-end justify-center pb-1" style="background-color: ${hex};" title="${hex}">
+                                <span class="font-mono text-[9px] font-bold opacity-85" style="color: ${getCrispContrastColor(hex)};">
+                                    ${hex.replace('#', '')}
+                                </span>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="flex items-center gap-2 pt-0.5">
+                        <button onclick="loadSavedPalette('${item.id}')"
+                            class="flex-1 py-1.5 px-3 rounded-xl bg-studio-surface hover:bg-studio-accent border border-studio-border hover:border-studio-accent text-studio-text hover:text-white text-xs font-semibold transition-colors cursor-pointer">
+                            Muat Palet
+                        </button>
+                        <button onclick="copyToClipboard('${item.colors.join(', ')}', 'Palet tersalin')"
+                            class="py-1.5 px-3 rounded-xl bg-studio-surface hover:bg-studio-surfaceAlt border border-studio-border text-studio-text font-mono text-xs transition-colors cursor-pointer">
+                            Salin HEX
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadSavedPalette(id) {
+            const saved = getSavedPalettes();
+            const found = saved.find(item => item.id === id);
+            if (!found) return;
+
+            palette = found.colors.map(hex => ({ hex, locked: false }));
+            if (found.harmony) {
+                currentHarmony = found.harmony;
+                const selectEl = document.getElementById('harmony-select');
+                if (selectEl) selectEl.value = found.harmony;
+            }
+            renderAll();
+            toggleSavedDrawer(false);
+            showToast(`Memuat "${found.name}"`);
+        }
+
+        function deleteSavedPalette(id) {
+            const filtered = getSavedPalettes().filter(item => item.id !== id);
+            setSavedPalettes(filtered);
+            renderSavedDrawerList();
+            showToast('Palet dihapus');
+        }
+
+        // --- KEYBOARD SHORTCUTS & BOOTSTRAP ---
+
+        function isAnyModalOpen() {
+            const pickerOpen = !document.getElementById('color-picker-modal').classList.contains('hidden');
+            const saveOpen = !document.getElementById('save-modal').classList.contains('hidden');
+            const drawerOpen = !document.getElementById('saved-drawer-backdrop').classList.contains('hidden');
+            return pickerOpen || saveOpen || drawerOpen;
+        }
+
+        document.addEventListener('keydown', (e) => {
+            const tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+            const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select';
+
+            if (e.code === 'Space' && !isTyping && !isAnyModalOpen()) {
+                e.preventDefault();
+                generatePalette();
+            } else if (e.key === 'Escape') {
+                closeColorPickerModal();
+                closeSaveModal();
+                toggleSavedDrawer(false);
+            } else if (e.key === 'Enter' && !document.getElementById('save-modal').classList.contains('hidden')) {
+                e.preventDefault();
+                confirmSavePalette();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateSavedBadge();
+            renderAll();
+        });
+    </script>
+</body>
+</html>
